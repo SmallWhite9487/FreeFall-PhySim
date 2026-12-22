@@ -3,6 +3,8 @@
 #include <string>
 #include <cmath>
 #include <iomanip>
+#include <thread>
+#include <chrono>
 using namespace std;
 
 void ClearConsole() {
@@ -14,7 +16,7 @@ void EnterContinue() {
     cin.get();
 }
 
-void PrintSimSettings(float Gravity, float Height, float Mass, float Speed, string ItemName, float IWidth, float ILength, float IHeight, float IMaterial, float IDiameter) {
+void PrintSimSettings(float Gravity, float Height, float Mass, float Speed, string ItemName, float IWidth, float ILength, float IHeight, float IMaterial, float IDiameter, float StepTime) {
     cout << "==== Simulation Settings ====" << endl;
     cout << "[1] Gravity: " << Gravity << " m/s²" << endl;
     cout << "[2] Height: " << Height << " m" << endl;
@@ -27,6 +29,8 @@ void PrintSimSettings(float Gravity, float Height, float Mass, float Speed, stri
     cout << "[8] Item Height: " << IHeight << " m" << endl;
     cout << "[9] Item Material: " << IMaterial << " kg/m³" << endl;
     cout << "[10] Item Diameter: " << IDiameter << " m" << endl;
+    cout << "==== Playback Settings ====" << endl;
+    cout << "[11] Step Time: " << StepTime << " s" << endl;
 }
 
 int main() {
@@ -40,6 +44,7 @@ int main() {
     float Height = 100;   // m
     float Mass = 0.0;     // kg
     float Speed = 0.0;    // m/s
+    float StepTime = 0.25; // s
     vector<string> ItemList = {"Box", "Sphere"};
     string ItemName = "";
     float IWidth = 0.0;    // m
@@ -52,7 +57,7 @@ int main() {
 
     while (true) {
         ClearConsole();
-        PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter);
+        PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter, StepTime);
         cout << "  " << endl;
         if (!ErrorMsg.empty()) {
             cout << ">> " << ErrorMsg << endl;
@@ -89,7 +94,7 @@ int main() {
 
     while (true) {
         ClearConsole();
-        PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter);
+        PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter, StepTime);
         if (!ErrorMsg.empty()) {
             cout << ">> " << ErrorMsg << endl;
             ErrorMsg = "";
@@ -134,6 +139,15 @@ int main() {
             cin >> IDiameter;
             float r = IDiameter / 2.0;
             Mass = (4.0 / 3.0) * PI * r * r * r * IMaterial;
+        } else if (UserInput == "11") {
+            cout << "Enter new Step Time (s): ";
+            float NewStepTime;
+            cin >> NewStepTime;
+            if (NewStepTime > 0.0) {
+                StepTime = NewStepTime;
+            } else {
+                ErrorMsg = "Step Time must be greater than 0.";
+            }
         } else {
             ErrorMsg = "Invalid input or field not applicable to " + ItemName + ".";
         }
@@ -152,15 +166,9 @@ int main() {
         DragCoeff = 0.47;
     }
 
-    ClearConsole();
-    PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter);
-    
-    cout << "==== Air Resistance Info ====" << endl;
-    cout << "Cross-Sectional Area: " << Area << " m² | Drag Coeff: " << DragCoeff << endl;
-    cout << "==== Simulation ====" << endl;
-
-    float StepTime = 0.25; //s
     float t = 0.0;
+    float InitialHeight = Height;
+    int TrackRows = 20;
 
     cout << fixed << setprecision(2);
 
@@ -174,7 +182,28 @@ int main() {
 
         if (Height < 0.0) Height = 0.0;
 
+        int CurrentRow = TrackRows;
+        if (InitialHeight > 0.0) {
+            CurrentRow = TrackRows - (int)((Height / InitialHeight) * TrackRows);
+        }
+
+        ClearConsole();
+        cout << "==== Simulation (" << ItemName << " | Mass: " << Mass << " kg) ====" << endl;
+        for (int row = 0; row <= TrackRows; ++row) {
+            if (row == CurrentRow) {
+                if (ItemName == "Box") {
+                    cout << "    [■]   <-- " << Height << " m" << endl;
+                } else {
+                    cout << "    (●)   <-- " << Height << " m" << endl;
+                }
+            } else {
+                cout << "     |    " << endl;
+            }
+        }
+        cout << "========== Ground ==========" << endl;
         cout << "Time: " << t << "s | Height: " << Height << "m | Speed: " << Speed << "m/s\n";
+
+        this_thread::sleep_for(chrono::milliseconds((int)(StepTime * 1000)));
     }
 
     return 0;
