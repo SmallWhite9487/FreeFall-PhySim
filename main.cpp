@@ -8,7 +8,7 @@
 using namespace std;
 
 void ClearConsole() {
-    system("clear");
+    system("cls || clear");
 }
 
 void EnterContinue() {
