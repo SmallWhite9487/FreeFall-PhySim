@@ -176,8 +176,8 @@ int main() {
         float DragForce = 0.5 * AirDensity * Speed * Speed * DragCoeff * Area;
         float NetAccel = Gravity - (DragForce / Mass);
 
-        Height -= (Speed * StepTime) + (0.5 * NetAccel * StepTime * StepTime);
         Speed += NetAccel * StepTime;
+        Height -= Speed * StepTime;
         t += StepTime;
 
         if (Height < 0.0) Height = 0.0;
