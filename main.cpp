@@ -16,7 +16,7 @@ void EnterContinue() {
     cin.get();
 }
 
-void PrintSimSettings(float Gravity, float Height, float Mass, float Speed, string ItemName, float IWidth, float ILength, float IHeight, float IMaterial, float IDiameter, float StepTime) {
+void PrintSimSettings(float Gravity, float Height, float Mass, float Speed, string ItemName, float IWidth, float ILength, float IHeight, float IMaterial, float IDiameter, float StepTime, float RefreshTime) {
     cout << "==== Simulation Settings ====" << endl;
     cout << "[1] Gravity: " << Gravity << " m/s²" << endl;
     cout << "[2] Height: " << Height << " m" << endl;
@@ -31,6 +31,7 @@ void PrintSimSettings(float Gravity, float Height, float Mass, float Speed, stri
     cout << "[10] Item Diameter: " << IDiameter << " m" << endl;
     cout << "==== Playback Settings ====" << endl;
     cout << "[11] Step Time: " << StepTime << " s" << endl;
+    cout << "[12] Refresh Time: " << RefreshTime << " s" << endl;
 }
 
 int main() {
@@ -45,6 +46,7 @@ int main() {
     float Mass = 0.0;     // kg
     float Speed = 0.0;    // m/s
     float StepTime = 0.25; // s
+    float RefreshTime = 0.01; // s
     vector<string> ItemList = {"Box", "Sphere"};
     string ItemName = "";
     float IWidth = 0.0;    // m
@@ -57,10 +59,10 @@ int main() {
 
     while (true) {
         ClearConsole();
-        PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter, StepTime);
+        PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter, StepTime, RefreshTime);
         cout << "  " << endl;
         if (!ErrorMsg.empty()) {
-            cout << ">> " << ErrorMsg << endl;
+            cout << "[ERROR] " << ErrorMsg << endl;
             ErrorMsg = "";
         }
         cout << "Please enter the numbers to select the ITEM for the simulation: \n" << endl;
@@ -94,9 +96,9 @@ int main() {
 
     while (true) {
         ClearConsole();
-        PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter, StepTime);
+        PrintSimSettings(Gravity, Height, Mass, Speed, ItemName, IWidth, ILength, IHeight, IMaterial, IDiameter, StepTime, RefreshTime);
         if (!ErrorMsg.empty()) {
-            cout << ">> " << ErrorMsg << endl;
+            cout << "[ERROR] " << ErrorMsg << endl;
             ErrorMsg = "";
         }
         cout << "Please enter the numbers to change the settings (Enter exit to CONFIRM): ";
@@ -147,6 +149,15 @@ int main() {
                 StepTime = NewStepTime;
             } else {
                 ErrorMsg = "Step Time must be greater than 0.";
+            }
+        } else if (UserInput == "12") {
+            cout << "Enter new Refresh Time (s): ";
+            float NewRefreshTime;
+            cin >> NewRefreshTime;
+            if (NewRefreshTime > 0.0) {
+                RefreshTime = NewRefreshTime;
+            } else {
+                ErrorMsg = "Refresh Time must be greater than 0.";
             }
         } else {
             ErrorMsg = "Invalid input or field not applicable to " + ItemName + ".";
@@ -203,7 +214,7 @@ int main() {
         cout << "========== Ground ==========" << endl;
         cout << "Time: " << t << "s | Height: " << Height << "m | Speed: " << Speed << "m/s\n";
 
-        this_thread::sleep_for(chrono::milliseconds((int)(StepTime * 1000)));
+        this_thread::sleep_for(chrono::milliseconds((int)(StepTime * (RefreshTime*1000))));
     }
 
     return 0;
